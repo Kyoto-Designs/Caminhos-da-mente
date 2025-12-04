@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caminhos da Mente: IA Terapêutica e Personalizada</title>
+    <!-- Carregando Tailwind CSS para um estilo limpo e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Definindo a fonte Inter para uma leitura limpa */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* --- Variáveis CSS para o Tema Dinâmico --- */
+        /* O JavaScript irá modificar essas variáveis para mudar o tema. */
+        :root {
+            --bg-main-fallback: #1c1c1c; /* Cor de fundo padrão (Rainbow) */
+            --blob-color-1: #B06FFF; /* Roxo */
+            --blob-color-2: #805AD5; /* Roxo Escuro */
+            --blob-color-3: #4D96FF; /* Azul */
+            --blob-color-4: #667EEA; /* Índigo */
+            --blob-color-5: #9F7AEA; /* Violeta */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #f3f4f6; /* Texto claro */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-color: var(--bg-main-fallback); /* Usa a variável dinâmica */
+            transition: background-color 1s ease-in-out; /* Transição suave para a mudança de tema */
+        }
+
+        /* O Fundo Animado e Fluido com Blobs */
+        .purple-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px); /* Máxima fluidez (aumentado) */
+            opacity: 0.75; /* Ligeiramente mais opaco */
+            /* Animação mais RÁPIDA (10s padrão) */
+            animation: moveBlob 10s infinite cubic-bezier(0.4, 0, 0.6, 1); 
+        }
+
+        /* Ajustando tamanhos e animações, agora usando as variáveis para cores */
+        .blob-1 { background-color: var(--blob-color-1); width: 600px; height: 600px; top: -20%; left: -15%; animation-duration: 9s; }
+        .blob-2 { background-color: var(--blob-color-2); width: 750px; height: 750px; bottom: -20%; right: -25%; animation-duration: 11s; }
+        .blob-3 { background-color: var(--blob-color-3); width: 500px; height: 500px; top: 40%; left: 40%; transform: translate(-50%, -50%); animation-duration: 8s; }
+        .blob-4 { background-color: var(--blob-color-4); width: 650px; height: 650px; bottom: 5%; left: 10%; animation-duration: 12s; }
+        .blob-5 { background-color: var(--blob-color-5); width: 450px; height: 450px; top: 10%; right: 15%; animation-duration: 10s; }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            25% { transform: translate(200px, -70px) scale(1.1); } /* Movimento mais intenso */
+            50% { transform: translate(-100px, 150px) scale(0.9); }
+            75% { transform: translate(150px, 180px) scale(1.2); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+
+        /* Efeito Glassmorphism (Vidro Fosco) */
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .glass-button {
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .glass-button:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .error-message {
+            background-color: rgba(255, 99, 71, 0.9);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="selection:bg-purple-300 selection:text-purple-900">
+
+    <!-- Fundo Dinâmico com Blobs -->
+    <div class="purple-background">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+        <div class="blob blob-5"></div>
+    </div>
+
+    <!-- Container Principal Centrado -->
+    <div id="main-container" class="w-11/12 md:w-2/3 lg:w-1/2 p-6 md:p-10 rounded-3xl glass-card text-center relative z-10 transition-all duration-500 min-h-[300px]">
+        
+        <!-- Estado 1: Entrada Inicial (MindGuide) -->
+        <div id="mindguide-state" class="block">
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-4 text-white drop-shadow-lg">Caminhos da Mente</h1>
+            <p class="text-lg md:text-xl mb-8 text-purple-200">Desabafe sem medo. Nossa IA personalizada irá te guiar com calma.</p>
+            
+            <label for="sentiment-input" class="block text-xl font-medium mb-3">O que está pesando em seu coração hoje?</label>
+            <input 
+                type="text" 
+                id="sentiment-input" 
+                placeholder="Ex: 'Me sinto inútil no trabalho e não consigo sair da cama' ou 'Minha ansiedade está atacada por causa das contas'"
+                class="w-full p-4 mb-6 rounded-xl glass-card text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all duration-300"
+            />
+            
+            <button id="search-button" class="glass-button w-full py-3 text-lg font-bold rounded-xl uppercase tracking-wider text-white shadow-lg flex items-center justify-center">
+                <span id="button-text">Buscar Guia Emocional (IA Avançada)</span>
+                <div id="loading-spinner" class="hidden animate-spin rounded-full h-5 w-5 border-b-2 border-white ml-2"></div>
+            </button>
+
+            <!-- Área de Mensagem (Erro/Sucesso) -->
+            <div id="message-area" class="mt-6 p-3 rounded-xl transition-all duration-300 hidden"></div>
+        </div>
+
+
+        <!-- Estado 2: Visualização de Conteúdo Gerado pela IA -->
+        <div id="content-state" class="hidden text-left">
+            <h2 id="content-title" class="text-3xl md:text-4xl font-bold mb-4 text-white"></h2>
+            <p id="content-subtitle" class="text-xl mb-6 text-purple-200"></p>
+            
+            <!-- Conteúdo Gerado Dinamicamente -->
+            <div id="content-body" class="p-4 rounded-xl glass-card min-h-[200px] overflow-y-auto max-h-[400px]">
+                <!-- O conteúdo gerado pelo Gemini será inserido aqui -->
+            </div>
+            
+            <p class="text-sm text-purple-300 mt-4 text-center" id="content-footer">**Este texto é um guia empático gerado pela nossa IA.**</p>
+
+            <button onclick="resetApp()" class="glass-button mt-8 py-2 px-6 text-md font-semibold rounded-xl text-white">
+                Voltar ao Início
+            </button>
+        </div>
+
+    </div>
+    
+    <script>
+        const input = document.getElementById('sentiment-input');
+        const searchButton = document.getElementById('search-button');
+        const messageArea = document.getElementById('message-area');
+        const mainContainer = document.getElementById('main-container');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const buttonText = document.getElementById('button-text');
+        
+        const mindguideState = document.getElementById('mindguide-state');
+        const contentState = document.getElementById('content-state');
+        const contentFooter = document.getElementById('content-footer');
+        
+        // CHAVE DE API
+        const apiKey = "AIzaSyC6DYRDB7Up5oX6oV0G0mSOhpjTLkk486g"; 
+        
+        // 🚨 Variável do Modelo da IA: Mantida como 'gemini-2.5-flash-preview-09-2025'.
+        // Este é o modelo mais eficiente em tokens/custo para garantir o máximo de usos.
+        const modelName = 'gemini-2.5-flash-preview-09-2025'; 
+        
+        // A URL da API é construída com o nome do modelo.
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        // --- MAPA DE TEMAS DINÂMICOS ---
+        const THEMES = {
+            // 1. TEMA PADRÃO / OUTROS (ROXO/AZUL)
+            PURPLE: {
+                fallback: '#150630', // Fundo bem escuro
+                colors: ['#B06FFF', '#805AD5', '#4D96FF', '#667EEA', '#9F7AEA'] 
+            },
+            // 2. LUTO / PERDA (Azul Profundo - Tristeza/Calma)
+            BLUE: {
+                fallback: '#0a1d48',
+                colors: ['#1e3a8a', '#3b82f6', '#93c5fd', '#374151', '#4b5563'] 
+            },
+            // 3. CONFLITO / RAIVA (Vermelho/Laranja - Alerta/Intensidade)
+            RED: {
+                fallback: '#451a03',
+                colors: ['#ef4444', '#f97316', '#fcd34d', '#dc2626', '#b91c1c'] 
+            },
+            // 4. CRISE DE VALOR / DESESPERANÇA (Cinza/Preto - Reflexão/Peso)
+            GRAY: {
+                fallback: '#1f2937',
+                colors: ['#6b7280', '#4b5563', '#374151', '#9ca3af', '#d1d5db'] 
+            },
+            // 5. ESTRESSE / ANSIEDADE (Verde/Amarelo - Renovação/Alerta)
+            GREEN: {
+                fallback: '#16573c',
+                colors: ['#10b981', '#34d399', '#fde047', '#a7f3d0', '#6ee7b7'] 
+            }
+        };
+
+
+        // --- MEGA-CATEGORIAS PARA CLASSIFICAÇÃO DINÂMICA ---
+        const MEGA_CATEGORIES = {
+            PERDA_PROFUNDA: { category: "Perda Profunda (Luto, Desaparecimento, Fim)", keywords: ["morreu", "luto", "perdi", "desapareceu", "sumiu", "ex", "divórcio", "fim", "morte", "saudade", "tristeza", "luto"], theme: 'BLUE' },
+            CRISE_VALOR: { category: "Crise de Valor Próprio e Desesperança", keywords: ["inutil", "nunca faco nada certo", "fracasso", "burro", "incapaz", "desisto", "desmoronando", "sem esperança", "nao aguento mais", "me odeio", "vazio"], theme: 'GRAY' },
+            CONFLITO_INTERPESSOAL: { category: "Conflito e Desentendimento Social", keywords: ["briga", "odeia", "raiva", "traiu", "chefe", "colegas", "familia", "discussao", "gritos", "ódio", "revolta"], theme: 'RED' },
+            ESTRESSE_ANSIEDADE: { category: "Esgotamento, Estresse e Ansiedade", keywords: ["cansado", "exaustao", "burnout", "sobrecarregado", "medo", "futuro", "incerteza", "ansiedade", "stress", "contas"], theme: 'GREEN' },
+            OUTROS: { category: "Suporte Emocional Geral e Acolhimento", keywords: [], theme: 'PURPLE' }
+        };
+        
+        // --- FUNÇÃO PARA MUDAR O TEMA DE FUNDO DINAMICAMENTE ---
+        function setDynamicTheme(themeKey) {
+            const theme = THEMES[themeKey] || THEMES.PURPLE;
+            const root = document.documentElement;
+
+            // 1. Altera a cor de fallback do body (usando a variável CSS)
+            root.style.setProperty('--bg-main-fallback', theme.fallback);
+            
+            // 2. Altera as cores dos blobs
+            theme.colors.forEach((color, index) => {
+                root.style.setProperty(`--blob-color-${index + 1}`, color);
+            });
+        }
+
+
+        // --- UTILS ---
+
+        function setLoading(isLoading) {
+            searchButton.disabled = isLoading;
+            if (isLoading) {
+                buttonText.textContent = "Analisando Sentimento...";
+                loadingSpinner.classList.remove('hidden');
+                searchButton.classList.add('opacity-70');
+            } else {
+                buttonText.textContent = "Buscar Guia Emocional (IA Avançada)";
+                loadingSpinner.classList.add('hidden');
+                searchButton.classList.remove('opacity-70');
+            }
+        }
+
+        async function fetchWithRetry(url, payload, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        return await response.json();
+                    }
+
+                    if (response.status === 429 && i < retries - 1) { // 429: Too Many Requests
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    throw new Error(`API falhou com status ${response.status}`);
+
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+
+        // --- 1. FUNÇÃO DE EXTRAÇÃO DE ENTIDADES (CHAMADA API AVANÇADA) ---
+        async function extractEntities(rawQuery) {
+            const extractionSchema = {
+                type: "OBJECT",
+                properties: {
+                    event_type: { "type": "STRING", "description": "O tipo de evento central (ex: morte, briga, término, demissão, crise existencial)." },
+                    subject_entity: { "type": "STRING", "description": "O nome da pessoa/coisa que foi o foco do evento (ex: 'avó', 'Leandro', 'chefe', 'o sonho', 'o cachorro'). Se for crise interna, use 'Eu'." },
+                    title_topic: { "type": "STRING", "description": "Um título curto e específico para o tópico, baseado na frase do usuário (ex: 'Luto pela perda do amigo Leandro', 'Frustração com o Chefe e sentimento de Inutilidade')." }
+                },
+                required: ["event_type", "subject_entity", "title_topic"]
+            };
+
+            const payload = {
+                contents: [{ parts: [{ text: `Analise a frase do usuário: "${rawQuery}". Com base nela, extraia a Entidade Principal afetada e o Título do Tópico. priorize a entidade que sofreu o evento (morte, demissão) sobre a entidade que sente (eu, nós).` }] }],
+                systemInstruction: { parts: [{ text: "Você é um classificador de sentimentos. Sua única tarefa é retornar um objeto JSON estrito com o tipo do evento, a Entidade Principal (subject_entity) e um Título de Tópico (title_topic) em português. NUNCA gere texto fora do JSON." }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: extractionSchema
+                }
+            };
+
+            try {
+                // Usa a URL construída com o modelo
+                const result = await fetchWithRetry(apiUrl, payload);
+                
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error("JSON de entidade vazio.");
+                
+                const entities = JSON.parse(jsonText);
+                
+                // Normaliza a entidade "Eu" para "você" para ser usado no texto de apoio
+                if (entities.subject_entity.toLowerCase() === 'eu' || entities.subject_entity.toLowerCase() === 'nós') {
+                     entities.subject_entity = 'você';
+                }
+                return entities;
+
+            } catch (error) {
+                console.error("Erro na extração de entidades:", error);
+                // Retorno de Fallback de Extração
+                throw new Error("Falha Crítica na API: Extração de Entidades."); 
+            }
+        }
+
+        // --- 2. FUNÇÃO PRINCIPAL DE BUSCA (CLASSIFICA E GERA) ---
+        async function mindGuideSearch(rawQuery) {
+            setLoading(true);
+            messageArea.classList.add('hidden');
+            
+            if (rawQuery.length < 10) {
+                showMessage("Aviso: Por favor, escreva um desabafo com mais de 10 caracteres para que a IA possa entender o contexto.", 'error');
+                setLoading(false);
+                return;
+            }
+
+            let topic = null;
+            let entities = null;
+            let bestCategory = MEGA_CATEGORIES.OUTROS; // Define o padrão
+
+            try {
+                // Tenta extrair entidades (Passo 1)
+                entities = await extractEntities(rawQuery);
+
+                // Classifica na Mega-Categoria (Passo 2)
+                // Remove acentos e caracteres especiais para facilitar a busca por palavras-chave
+                const normalizedQuery = rawQuery.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+                for (const key in MEGA_CATEGORIES) {
+                    if (MEGA_CATEGORIES[key].keywords.some(keyword => normalizedQuery.includes(keyword))) {
+                        bestCategory = MEGA_CATEGORIES[key];
+                        break;
+                    }
+                }
+                
+                // Aplica o tema dinâmico baseado na categoria
+                setDynamicTheme(bestCategory.theme);
+                
+                topic = {
+                    title: entities.title_topic,
+                    category: bestCategory.category,
+                    entity: entities.subject_entity,
+                    status: "online" // Marcador de sucesso
+                };
+            } catch (error) {
+                console.error("Erro no passo de Extração/Classificação:", error.message);
+                
+                // Aplica o tema de falha (padrão)
+                setDynamicTheme('PURPLE');
+
+                // Se a extração falhou, usa um tópico de fallback genérico
+                topic = {
+                    title: "Acolhimento de Crise Aguda e Sentimento de Desesperança",
+                    category: "Falha Técnica (API Offline)",
+                    entity: "você",
+                    status: "offline" // Marcador de falha
+                };
+            }
+            
+            // 3. Gera o Conteúdo Personalizado (ou o Fallback)
+            generateAIContent(topic, rawQuery);
+        }
+
+        // --- 3. FUNÇÃO DE GERAÇÃO DE CONTEÚDO (CHAMADA API AVANÇADA) ---
+        async function generateAIContent(topic, rawQuery) {
+            setLoading(true);
+            contentFooter.innerHTML = '**Este texto é um guia empático gerado pela nossa IA.**';
+
+            if (topic.status === "offline") {
+                 // Dispara o Fallback Imediatamente se a Extração já falhou
+                const fallbackContent = generateFallbackContent(topic, rawQuery);
+                displayContent(topic, fallbackContent);
+                setLoading(false);
+                return;
+            }
+
+            // Apenas tenta a chamada se o status for "online"
+            const systemPrompt = `Você é o MindGuide, uma inteligência artificial empática, calma e orientadora. Sua missão é apoiar o usuário e, gentilmente, convencê-lo a buscar a auto-melhoria e adotar uma perspectiva mais positiva (usar as coisas do jeito certo). 
+
+            Gere 5 respostas de suporte sobre o tópico **"${topic.title}"** (Categoria: ${topic.category}). O desabafo do usuário foi: "${rawQuery}".
+
+            REGRAS DE GERAÇÃO:
+            1. **Personalização**: O nome principal afetado é **"${topic.entity}"**. Use este nome/entidade naturalmente no texto (ex: "Sua avó...", "O Leandro...", "Seu chefe...").
+            2. **Tamanho**: Cada uma das 5 respostas deve ter de 3 a 5 parágrafos profundos.
+            3. **Tom**: Use um tom calmo, acolhedor e oriente o usuário a canalizar a dor para o crescimento e a ação positiva.
+            4. **Formato**: A saída DEVE ser um array JSON contendo 5 strings completas (HTML), usando tags <p> para cada parágrafo.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: `Gere as 5 variações para o usuário.` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: { "type": "STRING" }
+                    }
+                }
+            };
+
+            try {
+                // Usa a URL construída com o modelo
+                const result = await fetchWithRetry(apiUrl, payload);
+                
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error("Resposta da IA vazia.");
+
+                let contents;
+                try {
+                    contents = JSON.parse(jsonText);
+                } catch (e) {
+                    throw new Error("Resposta da IA retornou JSON inválido.");
+                }
+                
+                if (contents && Array.isArray(contents) && contents.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * contents.length);
+                    const selectedContent = contents[randomIndex];
+                    
+                    displayContent(topic, selectedContent);
+                } else {
+                    throw new Error("Array de conteúdo vazio após o parse.");
+                }
+
+            } catch (error) {
+                console.error("Erro CRÍTICO na geração de conteúdo da IA (Acionando Fallback):", error);
+                
+                // Atualiza o tópico para refletir a falha técnica no Passo 3
+                topic.category = "Falha Técnica (API Offline)";
+                const fallbackContent = generateFallbackContent(topic, rawQuery);
+                displayContent(topic, fallbackContent);
+
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        // --- FUNÇÃO PARA GERAR O FALLBACK (Mensagem de Suporte Garantida) ---
+        function generateFallbackContent(topic, rawQuery) {
+            const entityName = topic.entity === 'você' ? 'sua situação' : topic.entity;
+
+            return `
+                <p class="text-xl font-semibold text-red-300">Falha Técnica (API Offline) - Suporte Incondicional</p>
+                
+                <p class="mt-4">Neste exato momento, a conexão com nosso sistema de Inteligência Artificial falhou. Isso acontece quando o servidor está inacessível ou se você estiver rodando o código fora do ambiente de desenvolvimento. No entanto, sua necessidade de apoio é a nossa prioridade.</p>
+                
+                <p class="mt-4">Quero que saiba que sua dor é real e que o que você sente sobre **${entityName}** é totalmente válido. Sua coragem em escrever sobre isso é um ato de força. O que você está passando é difícil. Lembre-se: **seus sentimentos não definem seu valor.**</p>
+                
+                <p class="mt-4">Nós falhamos na tecnologia, mas não na empatia. O 'jeito certo' de lidar com essa crise é dar um pequeno passo de cada vez. Concentre-se no presente. Por favor, tente novamente em alguns segundos (a API pode estar sobrecarregada) ou busque o apoio de um profissional de saúde mental. Você é forte e merece ser apoiado(a).</p>
+            `;
+        }
+
+
+        // --- FUNÇÕES DE EXIBIÇÃO DE ESTADO ---
+
+        function showMessage(text, type) {
+            messageArea.classList.remove('hidden', 'error-message', 'bg-green-500');
+            messageArea.innerHTML = text;
+            
+            if (type === 'error') {
+                messageArea.classList.add('error-message');
+            } else {
+                messageArea.classList.add('bg-green-500');
+            }
+        }
+
+        function displayContent(topic, htmlContent) {
+            document.getElementById('content-title').textContent = topic.title;
+            
+            // Subtítulo mais amigável
+            const subtitleText = topic.category === "Falha Técnica (API Offline)"
+                ? "Conexão Instável"
+                : `Categoria: ${topic.category} | Foco: ${topic.entity}`;
+                
+            document.getElementById('content-subtitle').textContent = subtitleText;
+            document.getElementById('content-body').innerHTML = htmlContent;
+
+            mindguideState.classList.add('hidden');
+            contentState.classList.remove('hidden');
+            
+            mainContainer.classList.add('lg:w-3/4');
+            mainContainer.classList.remove('lg:w-1/2');
+        }
+
+        function resetApp() {
+            mindguideState.classList.remove('hidden');
+            contentState.classList.add('hidden');
+            messageArea.classList.add('hidden');
+            input.value = '';
+            
+            mainContainer.classList.remove('lg:w-3/4');
+            mainContainer.classList.add('lg:w-1/2');
+            
+            // Volta o tema para o padrão Roxo
+            setDynamicTheme('PURPLE');
+
+            // Reseta o footer para o padrão da IA avançada
+            contentFooter.innerHTML = '**Este texto é um guia empático gerado pela nossa IA.**';
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Listener para o botão de busca inicial (IA Avançada)
+        searchButton.addEventListener('click', () => {
+            mindGuideSearch(input.value);
+        });
+        
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                mindGuideSearch(input.value);
+            }
+        });
+
+        // Inicializa o app com o foco no input
+        window.onload = () => {
+            input.focus();
+            setDynamicTheme('PURPLE'); // Define o tema inicial como Roxo
+        }
+
+    </script>
+</body>
+</html>
